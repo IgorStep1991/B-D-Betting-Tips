@@ -50,47 +50,55 @@ struct AssetArtwork: View {
     var mode: AssetScaleMode = .contain
 
     var body: some View {
-        Group {
-            if let image = UIImage(named: name) {
-                Image(uiImage: image)
-                    .resizable()
-                    .aspectRatio(contentMode: contentMode)
-            } else {
-                ZStack {
-                    LinearGradient(
-                        colors: [AppTheme.surface, AppTheme.accent.opacity(0.18)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-
-                    VStack(spacing: 8) {
-                        Image(systemName: "photo")
-                            .font(.title2)
-                        Text(name)
-                            .font(.caption2.monospaced())
-                            .multilineTextAlignment(.center)
-                            .lineLimit(3)
-                            .minimumScaleFactor(0.6)
-                    }
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .padding(12)
-                }
-                .overlay {
-                    RoundedRectangle(cornerRadius: 12)
-                        .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [5]))
-                        .foregroundStyle(AppTheme.secondaryText.opacity(0.55))
-                }
-            }
+        GeometryReader { proxy in
+            artwork
+                .frame(width: proxy.size.width, height: proxy.size.height)
+                .clipped()
         }
-        .clipped()
         .accessibilityLabel("Artwork: \(name)")
     }
 
-    private var contentMode: ContentMode {
-        switch mode {
-        case .cover: .fill
-        case .contain: .fit
-        case .fill: .fill
+    @ViewBuilder
+    private var artwork: some View {
+        if let image = UIImage(named: name) {
+            switch mode {
+            case .cover:
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            case .contain:
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+            case .fill:
+                Image(uiImage: image)
+                    .resizable()
+            }
+        } else {
+            ZStack {
+                LinearGradient(
+                    colors: [AppTheme.surface, AppTheme.accent.opacity(0.18)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+
+                VStack(spacing: 8) {
+                    Image(systemName: "photo")
+                        .font(.title2)
+                    Text(name)
+                        .font(.caption2.monospaced())
+                        .multilineTextAlignment(.center)
+                        .lineLimit(3)
+                        .minimumScaleFactor(0.6)
+                }
+                .foregroundStyle(AppTheme.secondaryText)
+                .padding(12)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 12)
+                    .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [5]))
+                    .foregroundStyle(AppTheme.secondaryText.opacity(0.55))
+            }
         }
     }
 }
